@@ -1,5 +1,5 @@
-
 using UnityEngine;
+using System.Collections;
 
 public class PlayerCollision : MonoBehaviour
 {
@@ -10,7 +10,11 @@ public class PlayerCollision : MonoBehaviour
     private Collider2D playerCollider;
 
     [SerializeField] private float bounceForce = 10f;
-
+    [SerializeField] private int blinkCount = 3;           
+    [SerializeField] private float blinkInterval = 0.05f;  
+    private SpriteRenderer spriteRenderer;
+    private float invincibleUntil;
+    private Vector3 spawnPoint;
     private void Awake()
     {
         gameManager = FindAnyObjectByType<GameManager>();
@@ -18,6 +22,8 @@ public class PlayerCollision : MonoBehaviour
 
         rb = GetComponent<Rigidbody2D>();
         playerCollider = GetComponent<Collider2D>();
+        spawnPoint = transform.position;
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
@@ -34,7 +40,7 @@ public class PlayerCollision : MonoBehaviour
         }
         else if (collision.CompareTag("Trap"))
         {
-            gameManager.GameOver();
+            TakeHit();
         }
         else if (collision.CompareTag("Enemy"))
         {
@@ -58,13 +64,35 @@ public class PlayerCollision : MonoBehaviour
             }
             else
             {
-                gameManager.GameOver();
+                TakeHit();
             }
         }
         else if (collision.CompareTag("Key"))
         {
             Destroy(collision.gameObject);
             gameManager.GameWin();
+        }
+    }
+    private void TakeHit()
+    {
+        if (Time.time < invincibleUntil) return; 
+
+        bool stillAlive = gameManager.LoseLife();
+
+        if (stillAlive)
+        {
+            invincibleUntil = Time.time + blinkCount * blinkInterval * 2f;
+            StartCoroutine(Blink());
+        }
+    }
+    private IEnumerator Blink()
+    {
+        for (int i = 0; i < blinkCount; i++)
+        {
+            spriteRenderer.enabled = false;
+            yield return new WaitForSecondsRealtime(blinkInterval);
+            spriteRenderer.enabled = true;
+            yield return new WaitForSecondsRealtime(blinkInterval);
         }
     }
 }
