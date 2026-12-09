@@ -15,7 +15,7 @@ public class PlayerController : MonoBehaviour
     {
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody2D>();
-        gameManager = FindAnyObjectByType<GameManager>();
+        gameManager = FindAnyObjectByType<GameManager>(); //2.1.2
         audioManager = FindAnyObjectByType<AudioManager>();
     }
     
@@ -28,14 +28,14 @@ public class PlayerController : MonoBehaviour
     }
     private void HandleMovement()
     {
-        float moveInput = Input.GetAxis("Horizontal");
+        float moveInput = Input.GetAxis("Horizontal"); //2.2.1
         rb.linearVelocity = new Vector2(moveInput * moveSpeed, rb.linearVelocity.y);
-        if (moveInput > 0) transform.localScale = new Vector3(1, 1, 1);
+        if (moveInput > 0) transform.localScale = new Vector3(1, 1, 1); //2.2.2
         else if (moveInput < 0) transform.localScale = new Vector3(-1, 1, 1);
     }
     private void HandleJump()
     {
-        if (Input.GetButtonDown("Jump")&&isGrounded)
+        if (Input.GetButtonDown("Jump")&&isGrounded) //2.2.3
         {
             audioManager.PlayJumpSound();
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);

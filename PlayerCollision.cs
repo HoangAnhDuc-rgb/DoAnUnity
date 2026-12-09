@@ -17,7 +17,7 @@ public class PlayerCollision : MonoBehaviour
     private Vector3 spawnPoint;
     private void Awake()
     {
-        gameManager = FindAnyObjectByType<GameManager>();
+        gameManager = FindAnyObjectByType<GameManager>(); 
         audioManager = FindAnyObjectByType<AudioManager>();
 
         rb = GetComponent<Rigidbody2D>();
@@ -28,7 +28,7 @@ public class PlayerCollision : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (gameManager.IsGameOver() || gameManager.IsGameWin())
+        if (gameManager.IsGameOver() || gameManager.IsGameWin()) //2.3
             return;
 
         if (collision.CompareTag("Coin"))
@@ -44,7 +44,7 @@ public class PlayerCollision : MonoBehaviour
         }
         else if (collision.CompareTag("Enemy"))
         {
-            bool isStomping =
+            bool isStomping =                        //2.4
                 rb.linearVelocity.y <= 0 &&
                 playerCollider.bounds.min.y > collision.bounds.center.y;
 
